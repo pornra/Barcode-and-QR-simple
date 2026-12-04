@@ -1,0 +1,1877 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Studio Vector Barcode & Low-Density QR Generator (Illustrator Ready)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans Thai', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Subtle studio checker grid for previewing transparent SVG/PNG backgrounds */
+    .checker-bg {
+      background-color: #f8fafc;
+      background-image:
+        linear-gradient(45deg, #e2e8f0 25%, transparent 25%),
+        linear-gradient(-45deg, #e2e8f0 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #e2e8f0 75%),
+        linear-gradient(-45deg, transparent 75%, #e2e8f0 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+    }
+
+    /* Custom range slider styling */
+    input[type="range"].studio-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      outline: none;
+    }
+    input[type="range"].studio-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #0f172a;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.35);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans antialiased selection:bg-indigo-100 selection:text-indigo-900 min-h-screen flex flex-col">
+
+  <!-- Top Studio Header (Ad-Free, 100% Local Vector Engine) -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center shrink-0 shadow-sm">
+          <!-- Crisp Vector Icon -->
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 6v12M8 6v12M11 6v12M15 6v12M18 6v12M20 6v12" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div class="truncate">
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 truncate">
+              Vector Barcode &amp; Minimal QR Studio
+            </h1>
+            <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+              100% Local • No Ads • SVG Vector
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 truncate">
+            บาร์โค้ดระนาบเรียบ (Flat Bars) EAN-13 &amp; ITF-14 (GTIN LV3) และ QR โมดูลน้อยสำหรับ Adobe Illustrator
+          </p>
+        </div>
+      </div>
+
+      <!-- Mode Switcher -->
+      <nav aria-label="Generator Mode" class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 shrink-0">
+        <button
+          id="tab-barcode"
+          type="button"
+          onclick="switchMode('barcode')"
+          class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-slate-900 shadow-sm flex items-center gap-1.5"
+        >
+          <svg class="w-4 h-4 text-indigo-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 5v14M7 5v14M10 5v14M14 5v14M17 5v14M21 5v14" />
+          </svg>
+          <span>Barcode</span>
+        </button>
+        <button
+          id="tab-qr"
+          type="button"
+          onclick="switchMode('qr')"
+          class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition-all flex items-center gap-1.5"
+        >
+          <svg class="w-4 h-4 text-indigo-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7" rx="1" />
+            <rect x="14" y="3" width="7" height="7" rx="1" />
+            <rect x="3" y="14" width="7" height="7" rx="1" />
+            <path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 21h1" />
+          </svg>
+          <span>Low-Density QR</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Studio Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+
+      <!-- LEFT COLUMN: CONTROLS (7 cols on desktop) -->
+      <section class="lg:col-span-7 space-y-6">
+
+        <!-- ==================== BARCODE CONTROLS ==================== -->
+        <div id="panel-barcode" class="space-y-6">
+
+          <!-- 1. Symbology & Data Card -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500">
+                1. เลือกรูปแบบบาร์โค้ด &amp; ใส่ตัวเลข
+              </h2>
+              <span id="check-digit-badge" class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-mono font-medium bg-indigo-50 text-indigo-700 border border-indigo-200">
+                Check Digit: Auto
+              </span>
+            </div>
+
+            <!-- Symbology Selector -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button
+                id="sym-ean13"
+                type="button"
+                onclick="setSymbology('EAN13')"
+                class="p-3.5 rounded-xl border-2 border-indigo-600 bg-indigo-50/40 text-left transition-all flex flex-col justify-between"
+              >
+                <div class="flex items-center justify-between">
+                  <span class="font-bold text-slate-900 text-sm">EAN-13</span>
+                  <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 font-semibold">13 Digits</span>
+                </div>
+                <p class="text-xs text-slate-600 mt-1">
+                  บาร์โค้ดสินค้าปลีกทั่วไป (เช่น 9555625801170)
+                </p>
+              </button>
+
+              <button
+                id="sym-itf14"
+                type="button"
+                onclick="setSymbology('ITF14')"
+                class="p-3.5 rounded-xl border border-slate-200 hover:border-slate-300 bg-white text-left transition-all flex flex-col justify-between"
+              >
+                <div class="flex items-center justify-between">
+                  <span class="font-bold text-slate-900 text-sm">ITF-14 (GTIN LV3)</span>
+                  <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold">14 Digits</span>
+                </div>
+                <p class="text-xs text-slate-600 mt-1">
+                  บาร์โค้ดลัง/กล่องบรรจุภัณฑ์ระดับ 3 (รองรับกรอบ Bearer Bar)
+                </p>
+              </button>
+            </div>
+
+            <!-- Numeric Input -->
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="barcode-input" class="block text-sm font-semibold text-slate-800">
+                  รหัสตัวเลขบาร์โค้ด
+                </label>
+                <div class="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onclick="fillSampleBarcode()"
+                    class="text-xs font-medium text-indigo-600 hover:text-indigo-800 underline underline-offset-2"
+                  >
+                    สุ่มรหัสตัวอย่าง
+                  </button>
+                </div>
+              </div>
+
+              <input
+                id="barcode-input"
+                type="text"
+                inputmode="numeric"
+                value="9555625801170"
+                oninput="handleBarcodeInput()"
+                placeholder="กรอกตัวเลข 12-13 หลัก (EAN-13) หรือ 13-14 หลัก (ITF-14)"
+                class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20 font-mono text-base sm:text-lg tracking-wider text-slate-900 outline-none transition"
+              />
+
+              <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+                <span id="barcode-status" class="inline-flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
+                  <span>พร้อมสร้างบาร์โค้ดแบบเวกเตอร์</span>
+                </span>
+                <label class="inline-flex items-center gap-2 cursor-pointer select-none font-medium text-slate-700">
+                  <input
+                    id="auto-check-digit"
+                    type="checkbox"
+                    checked
+                    onchange="handleBarcodeInput()"
+                    class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 w-4 h-4"
+                  />
+                  <span>คำนวณ Check Digit อัตโนมัติ (GS1 Mod-10)</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Bar Height Style Selector (Flat vs Standard) -->
+            <div class="space-y-2">
+              <span class="block text-sm font-semibold text-slate-800">รูปแบบความสูงของแท่งบาร์โค้ด</span>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button
+                  id="mode-flat"
+                  type="button"
+                  onclick="setBarHeightMode('flat')"
+                  class="p-4 rounded-xl border-2 border-indigo-600 bg-indigo-50/50 text-left transition-all"
+                >
+                  <div class="flex items-center justify-between">
+                    <span class="font-bold text-slate-900 text-sm">ระนาบเรียบเท่ากันหมด (Flat Bars)</span>
+                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-indigo-600 text-white">แนะนำ</span>
+                  </div>
+                  <p class="text-xs text-slate-600 mt-1">
+                    แท่งบาร์โค้ดยาวเท่ากันตลอดแนว ไม่ยื่นยาวสลับสั้น-ยาว จัดวางและออกแบบใน Illustrator ได้ง่าย
+                  </p>
+                </button>
+
+                <button
+                  id="mode-standard"
+                  type="button"
+                  onclick="setBarHeightMode('standard')"
+                  class="p-4 rounded-xl border border-slate-200 hover:border-slate-300 bg-white text-left transition-all"
+                >
+                  <div class="flex items-center justify-between">
+                    <span class="font-bold text-slate-900 text-sm">มาตรฐาน GS1 (Guard Bars ยื่น)</span>
+                    <span class="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-600">Standard</span>
+                  </div>
+                  <p class="text-xs text-slate-600 mt-1">
+                    แถบ Guard ซ้าย-กลาง-ขวา ยื่นยาวลงมาตามรูปแบบมาตรฐานสากล
+                  </p>
+                </button>
+              </div>
+            </div>
+
+            <!-- Sliders & Exact mm Inputs: Barcode Width, Bar Height, Quiet Zone & Ink Spread Reduction -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+              <div class="bg-slate-50/70 p-3 rounded-xl border border-slate-200/80 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <label for="bar-width-num" class="text-xs font-semibold text-slate-700">ความกว้างของบาร์โค้ด</label>
+                  <div class="flex items-center gap-1">
+                    <input
+                      id="bar-width-num"
+                      type="number"
+                      min="12.00"
+                      max="120.00"
+                      step="0.01"
+                      value="25.00"
+                      oninput="syncDimensionControl('bar-width', 'number')"
+                      class="w-20 px-2 py-1 rounded-lg border border-slate-300 bg-white font-mono text-xs font-semibold text-indigo-700 text-right outline-none focus:border-indigo-600"
+                    />
+                    <span class="font-mono text-[11px] text-slate-500">mm</span>
+                  </div>
+                </div>
+                <input
+                  id="bar-width"
+                  type="range"
+                  min="12.00"
+                  max="120.00"
+                  step="0.01"
+                  value="25.00"
+                  oninput="syncDimensionControl('bar-width', 'range')"
+                  class="studio-slider w-full"
+                />
+              </div>
+
+              <div class="bg-slate-50/70 p-3 rounded-xl border border-slate-200/80 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <label for="bar-height-num" class="text-xs font-semibold text-slate-700">ความสูงของแท่งบาร์โค้ด</label>
+                  <div class="flex items-center gap-1">
+                    <input
+                      id="bar-height-num"
+                      type="number"
+                      min="1.000"
+                      max="60.000"
+                      step="0.001"
+                      value="3.037"
+                      oninput="syncDimensionControl('bar-height', 'number')"
+                      class="w-24 px-2 py-1 rounded-lg border border-slate-300 bg-white font-mono text-xs font-semibold text-indigo-700 text-right outline-none focus:border-indigo-600"
+                    />
+                    <span class="font-mono text-[11px] text-slate-500">mm</span>
+                  </div>
+                </div>
+                <input
+                  id="bar-height"
+                  type="range"
+                  min="1.000"
+                  max="60.000"
+                  step="0.001"
+                  value="3.037"
+                  oninput="syncDimensionControl('bar-height', 'range')"
+                  class="studio-slider w-full"
+                />
+              </div>
+
+              <div class="bg-slate-50/70 p-3 rounded-xl border border-slate-200/80 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <label for="quiet-zone-num" class="text-xs font-semibold text-slate-700">พื้นขาวรองบาร์โค้ดกว้าง</label>
+                  <div class="flex items-center gap-1">
+                    <input
+                      id="quiet-zone-num"
+                      type="number"
+                      min="1.00"
+                      max="15.00"
+                      step="0.01"
+                      value="5.25"
+                      oninput="syncDimensionControl('quiet-zone', 'number')"
+                      class="w-20 px-2 py-1 rounded-lg border border-slate-300 bg-white font-mono text-xs font-semibold text-indigo-700 text-right outline-none focus:border-indigo-600"
+                    />
+                    <span class="font-mono text-[11px] text-slate-500">mm</span>
+                  </div>
+                </div>
+                <input
+                  id="quiet-zone"
+                  type="range"
+                  min="1.00"
+                  max="15.00"
+                  step="0.01"
+                  value="5.25"
+                  oninput="syncDimensionControl('quiet-zone', 'range')"
+                  class="studio-slider w-full"
+                />
+              </div>
+
+              <div class="bg-slate-50/70 p-3 rounded-xl border border-slate-200/80 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <label id="ink-spread-label" for="ink-spread-num" class="text-xs font-semibold text-slate-700">ลดความหนาแท่ง (กันหมึกบวม)</label>
+                  <div class="flex items-center gap-1">
+                    <input
+                      id="ink-spread-num"
+                      type="number"
+                      min="0.00"
+                      max="0.25"
+                      step="0.01"
+                      value="0.00"
+                      oninput="syncDimensionControl('ink-spread', 'number')"
+                      class="w-20 px-2 py-1 rounded-lg border border-slate-300 bg-white font-mono text-xs font-semibold text-indigo-700 text-right outline-none focus:border-indigo-600"
+                    />
+                    <span class="font-mono text-[11px] text-slate-500">mm</span>
+                  </div>
+                </div>
+                <input
+                  id="ink-spread"
+                  type="range"
+                  min="0.00"
+                  max="0.25"
+                  step="0.01"
+                  value="0.00"
+                  oninput="syncDimensionControl('ink-spread', 'range')"
+                  class="studio-slider w-full"
+                />
+                <p id="ink-spread-limit-note" class="text-[11px] font-mono text-slate-500">
+                  ล็อกลดสูงสุด: 0.12 mm (แท่งบางสุด ≥ 0.14 mm)
+                </p>
+              </div>
+            </div>
+
+            <!-- ITF-14 Bearer Bar Option (shown prominently for ITF-14, also toggleable) -->
+            <div id="itf-options" class="hidden pt-2 border-t border-slate-100">
+              <label class="inline-flex items-center gap-2.5 cursor-pointer select-none text-sm font-medium text-slate-800">
+                <input
+                  id="itf-bearer-bar"
+                  type="checkbox"
+                  checked
+                  onchange="renderCurrent()"
+                  class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 w-4 h-4"
+                />
+                <span>ใส่กรอบ Bearer Bar รอบบาร์โค้ด ITF-14 (แนะนำสำหรับกล่องลูกฟูก/GTIN LV3)</span>
+              </label>
+            </div>
+
+            <!-- Human-Readable Text & Font Controls -->
+            <div class="pt-3 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="flex items-center justify-between bg-slate-50 px-3.5 py-2.5 rounded-xl border border-slate-200/80">
+                <label for="show-text" class="text-sm font-medium text-slate-800 cursor-pointer">
+                  แสดงตัวเลขกำกับใต้บาร์โค้ด
+                </label>
+                <input
+                  id="show-text"
+                  type="checkbox"
+                  checked
+                  onchange="renderCurrent()"
+                  class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 w-4 h-4"
+                />
+              </div>
+
+              <div>
+                <label for="barcode-font" class="block text-xs font-semibold text-slate-600 mb-1">
+                  ฟอนต์ตัวเลข (สำหรับแสดงผล / ไฟล์เวกเตอร์)
+                </label>
+                <select
+                  id="barcode-font"
+                  onchange="renderCurrent()"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-medium text-slate-800 outline-none focus:border-indigo-600"
+                >
+                  <option value="'Cordia New', CordiaNew, sans-serif" selected>Cordia New (มาตรฐานงานพิมพ์ไทย)</option>
+                  <option value="JetBrains Mono, monospace">JetBrains Mono (คมชัดสไตล์เทคนิค)</option>
+                  <option value="Inter, Helvetica, Arial, sans-serif">Inter / Helvetica Sans</option>
+                  <option value="'Courier New', Courier, monospace">Courier New (Monospace)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== LOW-DENSITY QR CONTROLS ==================== -->
+        <div id="panel-qr" class="hidden space-y-6">
+
+          <!-- 1. QR Content & Low-Density Advisor -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500">
+                1. ข้อความ / URL สำหรับ QR Code โมดูลน้อย
+              </h2>
+              <span id="qr-density-badge" class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                Minimal • 21×21 Modules (v1)
+              </span>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="qr-input" class="block text-sm font-semibold text-slate-800">
+                  ข้อความหรือลิงก์ปลายทาง (ยิ่งสั้น โมดูลยิ่งน้อยและห่าง)
+                </label>
+                <button
+                  type="button"
+                  onclick="fillSampleQR()"
+                  class="text-xs font-medium text-indigo-600 hover:text-indigo-800 underline underline-offset-2"
+                >
+                  สุ่มข้อความตัวอย่างสั้น
+                </button>
+              </div>
+              <textarea
+                id="qr-input"
+                rows="3"
+                oninput="renderCurrent()"
+                placeholder="เช่น https://bit.ly/your-link หรือรหัสสั้นๆ..."
+                class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20 font-mono text-sm text-slate-900 outline-none transition resize-y"
+              >https://bit.ly/qr</textarea>
+            </div>
+
+            <!-- Live Module Density Meter -->
+            <div id="qr-density-box" class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200/80 space-y-2">
+              <div class="flex items-center justify-between text-xs font-semibold">
+                <span id="qr-char-count" class="font-mono text-slate-700">17 bytes • ECC Level L (7%)</span>
+                <span class="text-slate-600">ความหนาแน่นของบล็อก</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-white/80 overflow-hidden border border-slate-200/60">
+                <div id="qr-density-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 15%"></div>
+              </div>
+              <p id="qr-density-tip" class="text-xs text-emerald-800 leading-relaxed">
+                บล็อกน้อยและโล่งมาก! เหมาะสำหรับงานออกแบบที่ต้องการความคลีน บล็อกใหญ่ อ่านง่าย ไม่ติดรายละเอียดยิบย่อย
+              </p>
+            </div>
+          </div>
+
+          <!-- QR Vector Styling Card (mm Precision) -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
+            <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500">
+              2. ปรับแต่งขนาด (mm) ทรงบล็อก และระยะขอบ QR
+            </h2>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div class="bg-slate-50/70 p-3 rounded-xl border border-slate-200/80 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <label for="qr-module-size-num" class="text-xs font-semibold text-slate-700">ขนาดต่อ 1 บล็อก</label>
+                  <div class="flex items-center gap-1">
+                    <input
+                      id="qr-module-size-num"
+                      type="number"
+                      min="0.50"
+                      max="10.00"
+                      step="0.01"
+                      value="2.50"
+                      oninput="syncDimensionControl('qr-module-size', 'number')"
+                      class="w-20 px-2 py-1 rounded-lg border border-slate-300 bg-white font-mono text-xs font-semibold text-indigo-700 text-right outline-none focus:border-indigo-600"
+                    />
+                    <span class="font-mono text-[11px] text-slate-500">mm</span>
+                  </div>
+                </div>
+                <input
+                  id="qr-module-size"
+                  type="range"
+                  min="0.50"
+                  max="10.00"
+                  step="0.01"
+                  value="2.50"
+                  oninput="syncDimensionControl('qr-module-size', 'range')"
+                  class="studio-slider w-full"
+                />
+              </div>
+
+              <div class="bg-slate-50/70 p-3 rounded-xl border border-slate-200/80 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <label for="qr-margin-num" class="text-xs font-semibold text-slate-700">ขอบเว้นว่างรอบ QR</label>
+                  <div class="flex items-center gap-1">
+                    <input
+                      id="qr-margin-num"
+                      type="number"
+                      min="0.50"
+                      max="20.00"
+                      step="0.01"
+                      value="5.25"
+                      oninput="syncDimensionControl('qr-margin', 'number')"
+                      class="w-20 px-2 py-1 rounded-lg border border-slate-300 bg-white font-mono text-xs font-semibold text-indigo-700 text-right outline-none focus:border-indigo-600"
+                    />
+                    <span class="font-mono text-[11px] text-slate-500">mm</span>
+                  </div>
+                </div>
+                <input
+                  id="qr-margin"
+                  type="range"
+                  min="0.50"
+                  max="20.00"
+                  step="0.01"
+                  value="5.25"
+                  oninput="syncDimensionControl('qr-margin', 'range')"
+                  class="studio-slider w-full"
+                />
+              </div>
+
+              <div class="bg-slate-50/70 p-3 rounded-xl border border-slate-200/80 space-y-2">
+                <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1.5">
+                  <label for="qr-corner-radius">ความมนของบล็อก</label>
+                  <span id="qr-radius-val" class="font-mono text-indigo-600">0%</span>
+                </div>
+                <input id="qr-corner-radius" type="range" min="0" max="45" step="5" value="0" oninput="renderCurrent()" class="studio-slider w-full" />
+              </div>
+            </div>
+
+            <div class="text-xs text-slate-500 bg-slate-50 p-3 rounded-xl border border-slate-200/70">
+              <strong>Error Correction Level L (7%):</strong> ใช้ระดับการแก้ไขข้อผิดพลาดต่ำสุดตามมาตรฐาน ISO/IEC 18004 เพื่อให้ได้จำนวนโมดูลน้อยที่สุดเท่าที่เป็นไปได้สำหรับข้อความนั้นๆ
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== SHARED COLOR & TRANSPARENCY CARD ==================== -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+          <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500">
+            3. สีของบาร์โค้ด / QR และพื้นหลัง
+          </h2>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+            <!-- Foreground Color -->
+            <div class="flex items-center justify-between p-3 rounded-xl border border-slate-200">
+              <div>
+                <label for="fg-color" class="block text-sm font-semibold text-slate-800">สีแท่ง / โมดูล</label>
+                <span class="text-xs text-slate-500">แนะนำสีเข้มตัดกับพื้นหลัง</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span id="fg-color-hex" class="font-mono text-xs text-slate-600 uppercase">#000000</span>
+                <input id="fg-color" type="color" value="#000000" oninput="renderCurrent()" class="w-9 h-9 rounded-lg border border-slate-300 cursor-pointer p-0.5 bg-white" />
+              </div>
+            </div>
+
+            <!-- Background Color + Transparent Toggle -->
+            <div class="flex items-center justify-between p-3 rounded-xl border border-slate-200">
+              <div>
+                <label for="bg-color" class="block text-sm font-semibold text-slate-800">สีพื้นหลัง</label>
+                <label class="inline-flex items-center gap-1.5 text-xs text-indigo-600 font-medium cursor-pointer mt-0.5">
+                  <input id="bg-transparent" type="checkbox" onchange="renderCurrent()" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 w-3.5 h-3.5" />
+                  <span>พื้นหลังโปร่งใส (Transparent)</span>
+                </label>
+              </div>
+              <div class="flex items-center gap-2">
+                <span id="bg-color-hex" class="font-mono text-xs text-slate-600 uppercase">#FFFFFF</span>
+                <input id="bg-color" type="color" value="#FFFFFF" oninput="renderCurrent()" class="w-9 h-9 rounded-lg border border-slate-300 cursor-pointer p-0.5 bg-white" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- RIGHT COLUMN: LIVE VECTOR PREVIEW & ADOBE ILLUSTRATOR EXPORT (5 cols on desktop) -->
+      <aside class="lg:col-span-5 lg:sticky lg:top-24 space-y-5">
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <!-- Preview Header -->
+          <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold text-slate-900">Live Vector Preview (หน่วย mm)</h2>
+              <p id="preview-subtitle" class="text-xs text-slate-500">EAN-13 • Flat Uniform Bars</p>
+            </div>
+            <span id="dimensions-mm-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-mono font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+              0.00 × 0.00 mm
+            </span>
+          </div>
+
+          <!-- Checkerboard Preview Stage -->
+          <div class="checker-bg p-6 sm:p-8 min-h-[260px] flex items-center justify-center border-b border-slate-200 overflow-x-auto">
+            <div id="vector-preview-container" class="max-w-full flex items-center justify-center transition-all">
+              <!-- Generated SVG mounts here -->
+            </div>
+          </div>
+
+          <!-- Export Actions for Adobe Illustrator & Print/Web -->
+          <div class="p-5 space-y-3 bg-slate-50/60">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button
+                type="button"
+                onclick="downloadSVG()"
+                class="w-full py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2"
+              >
+                <svg class="w-4 h-4 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="7 10 12 15 17 10" />
+                  <line x1="12" y1="15" x2="12" y2="3" />
+                </svg>
+                <span>Export SVG (Illustrator)</span>
+              </button>
+
+              <button
+                type="button"
+                onclick="downloadPNG(4)"
+                class="w-full py-3 px-4 rounded-xl bg-white hover:bg-slate-100 active:scale-[0.99] text-slate-900 border border-slate-300 font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2"
+              >
+                <svg class="w-4 h-4 text-indigo-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="3" width="18" height="18" rx="2" />
+                  <circle cx="8.5" cy="8.5" r="1.5" />
+                  <polyline points="21 15 16 10 5 21" />
+                </svg>
+                <span>Export PNG (4x Hi-Res)</span>
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onclick="copySVGCode()"
+              class="w-full py-2 px-3 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition flex items-center justify-center gap-1.5"
+            >
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="9" y="9" width="13" height="13" rx="2" />
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+              </svg>
+              <span id="copy-svg-label">คัดลอกโค้ด SVG ลง Clipboard</span>
+            </button>
+
+            <!-- Illustrator Workflow Tip -->
+            <div class="pt-2 border-t border-slate-200/80 text-xs text-slate-600 leading-relaxed space-y-1">
+              <p class="font-semibold text-slate-800">วิธีใช้งานใน Adobe Illustrator:</p>
+              <p>
+                เปิดไฟล์ <span class="font-mono text-slate-900">.svg</span> ที่ดาวน์โหลดได้โดยตรง (หรือ <span class="font-mono">File &gt; Place</span>) จะได้แท่งบาร์โค้ดและโมดูล QR เป็น <strong>Vector Paths</strong> แท้ๆ เปลี่ยนสี CMYK/Spot Color หรือปรับขนาดได้ไม่แตก
+              </p>
+            </div>
+          </div>
+        </div>
+
+      </aside>
+    </div>
+  </main>
+
+  <!-- Toast Notification (replaces alert()) -->
+  <div
+    id="toast"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200 bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 max-w-sm"
+  >
+    <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+    <span id="toast-message">เรียบร้อยแล้ว</span>
+  </div>
+
+  <script>
+    /* =========================================================================
+       APPLICATION STATE & CONSTANTS
+       ========================================================================= */
+    const state = {
+      mode: 'barcode',        // 'barcode' | 'qr'
+      symbology: 'EAN13',     // 'EAN13' | 'ITF14'
+      barHeightMode: 'flat',  // 'flat' | 'standard'
+      lastSvgString: '',
+      lastBaseName: 'barcode-ean13'
+    };
+
+    // EAN-13 Encoding Tables (L, G, R)
+    const EAN_L = {
+      '0': '0001101', '1': '0011001', '2': '0010011', '3': '0111101', '4': '0100011',
+      '5': '0110001', '6': '0101111', '7': '0111011', '8': '0110111', '9': '0001011'
+    };
+    const EAN_G = {
+      '0': '0100111', '1': '0110011', '2': '0011011', '3': '0100001', '4': '0011101',
+      '5': '0111001', '6': '0000101', '7': '0010001', '8': '0001001', '9': '0010111'
+    };
+    const EAN_R = {
+      '0': '1110010', '1': '1100110', '2': '1101100', '3': '1000010', '4': '1011100',
+      '5': '1001110', '6': '1010000', '7': '1000100', '8': '1001000', '9': '1110100'
+    };
+    // First digit determines L/G parity for the 6 left digits
+    const EAN_PARITY = {
+      '0': 'LLLLLL', '1': 'LLGLGG', '2': 'LLGGLG', '3': 'LLGGGL', '4': 'LGLLGG',
+      '5': 'LGGLLG', '6': 'LGGGLL', '7': 'LGLGLG', '8': 'LGLGGL', '9': 'LGGLGL'
+    };
+
+    // ITF-14 (Interleaved 2 of 5) Digit Patterns (1 = wide, 0 = narrow)
+    const ITF_PATTERNS = {
+      '0': '00110', '1': '10001', '2': '01001', '3': '11000', '4': '00101',
+      '5': '10100', '6': '01100', '7': '00011', '8': '10010', '9': '01010'
+    };
+
+    /* =========================================================================
+       UI HELPERS & TOAST
+       ========================================================================= */
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const msgEl = document.getElementById('toast-message');
+      msgEl.textContent = message;
+      toast.classList.remove('opacity-0', 'translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', 'translate-y-2');
+      }, 2600);
+    }
+
+    function escapeXml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&apos;');
+    }
+
+    /**
+     * Parses a millimeter input with 3-decimal precision, clamping to min/max bounds.
+     * Supports decimal values like 3.037 mm or 5.25 mm.
+     */
+    function parseMmValue(rawVal, minVal, maxVal, fallbackVal) {
+      const parsed = parseFloat(rawVal);
+      if (!Number.isFinite(parsed)) return fallbackVal;
+      const clamped = Math.min(maxVal, Math.max(minVal, parsed));
+      return Math.round(clamped * 1000) / 1000;
+    }
+
+    /**
+     * Synchronizes a slider (<input type="range">) and a numeric input (<input type="number">)
+     * sharing the same base ID (e.g. 'bar-scale' <-> 'bar-scale-num').
+     */
+    function syncDimensionControl(baseId, source) {
+      const rangeEl = document.getElementById(baseId);
+      const numEl = document.getElementById(`${baseId}-num`);
+      if (!rangeEl || !numEl) return;
+
+      const minVal = parseFloat(rangeEl.min);
+      const maxVal = parseFloat(rangeEl.max);
+      const fallbackVal = parseFloat(rangeEl.defaultValue) || minVal;
+
+      if (source === 'range') {
+        const val = parseMmValue(rangeEl.value, minVal, maxVal, fallbackVal);
+        numEl.value = val.toFixed(3);
+      } else {
+        // Allow typing intermediate decimal states without interrupting mid-keystroke
+        if (numEl.value.trim() === '' || numEl.value.trim() === '.') {
+          renderCurrent();
+          return;
+        }
+        const val = parseMmValue(numEl.value, minVal, maxVal, fallbackVal);
+        rangeEl.value = String(val);
+      }
+
+      renderCurrent();
+    }
+
+    function readMmControl(baseId) {
+      const rangeEl = document.getElementById(baseId);
+      const numEl = document.getElementById(`${baseId}-num`);
+      if (!rangeEl && !numEl) return 0;
+
+      const sourceEl = rangeEl || numEl;
+      const minVal = parseFloat(sourceEl.min);
+      const maxVal = parseFloat(sourceEl.max);
+      const fallbackVal = parseFloat(sourceEl.defaultValue);
+      const safeMin = Number.isFinite(minVal) ? minVal : 0;
+      const safeMax = Number.isFinite(maxVal) ? maxVal : 100;
+      const safeFallback = Number.isFinite(fallbackVal) ? fallbackVal : safeMin;
+
+      const rawSource = (numEl && document.activeElement === numEl)
+        ? numEl.value
+        : (numEl ? numEl.value : rangeEl.value);
+      const val = parseMmValue(rawSource, safeMin, safeMax, safeFallback);
+
+      if (rangeEl) rangeEl.value = String(val);
+      if (numEl && document.activeElement !== numEl) {
+        numEl.value = val.toFixed(3);
+      }
+      return val;
+    }
+
+    function switchMode(newMode) {
+      state.mode = newMode;
+      const tabBarcode = document.getElementById('tab-barcode');
+      const tabQr = document.getElementById('tab-qr');
+      const panelBarcode = document.getElementById('panel-barcode');
+      const panelQr = document.getElementById('panel-qr');
+
+      if (newMode === 'barcode') {
+        tabBarcode.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-slate-900 shadow-sm flex items-center gap-1.5';
+        tabQr.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition-all flex items-center gap-1.5';
+        panelBarcode.classList.remove('hidden');
+        panelQr.classList.add('hidden');
+      } else {
+        tabQr.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-slate-900 shadow-sm flex items-center gap-1.5';
+        tabBarcode.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition-all flex items-center gap-1.5';
+        panelQr.classList.remove('hidden');
+        panelBarcode.classList.add('hidden');
+      }
+
+      renderCurrent();
+    }
+
+    function setSymbology(sym) {
+      state.symbology = sym;
+      const btnEan = document.getElementById('sym-ean13');
+      const btnItf = document.getElementById('sym-itf14');
+      const itfOpts = document.getElementById('itf-options');
+      const inputEl = document.getElementById('barcode-input');
+
+      if (sym === 'EAN13') {
+        btnEan.className = 'p-3.5 rounded-xl border-2 border-indigo-600 bg-indigo-50/40 text-left transition-all flex flex-col justify-between';
+        btnItf.className = 'p-3.5 rounded-xl border border-slate-200 hover:border-slate-300 bg-white text-left transition-all flex flex-col justify-between';
+        itfOpts.classList.add('hidden');
+        const digits = inputEl.value.replace(/\D/g, '');
+        if (digits.length === 14) {
+          inputEl.value = computeEAN13(digits.slice(1, 13));
+        } else if (digits.length > 13) {
+          inputEl.value = digits.slice(0, 13);
+        }
+      } else {
+        btnItf.className = 'p-3.5 rounded-xl border-2 border-indigo-600 bg-indigo-50/40 text-left transition-all flex flex-col justify-between';
+        btnEan.className = 'p-3.5 rounded-xl border border-slate-200 hover:border-slate-300 bg-white text-left transition-all flex flex-col justify-between';
+        itfOpts.classList.remove('hidden');
+        const digits = inputEl.value.replace(/\D/g, '');
+        if (digits.length === 13) {
+          inputEl.value = computeITF14('0' + digits.slice(0, 12));
+        } else if (digits.length === 12) {
+          inputEl.value = computeITF14('1' + digits);
+        }
+      }
+
+      handleBarcodeInput();
+    }
+
+    function setBarHeightMode(mode) {
+      state.barHeightMode = mode;
+      const btnFlat = document.getElementById('mode-flat');
+      const btnStd = document.getElementById('mode-standard');
+
+      if (mode === 'flat') {
+        btnFlat.className = 'p-4 rounded-xl border-2 border-indigo-600 bg-indigo-50/50 text-left transition-all';
+        btnStd.className = 'p-4 rounded-xl border border-slate-200 hover:border-slate-300 bg-white text-left transition-all';
+      } else {
+        btnStd.className = 'p-4 rounded-xl border-2 border-indigo-600 bg-indigo-50/50 text-left transition-all';
+        btnFlat.className = 'p-4 rounded-xl border border-slate-200 hover:border-slate-300 bg-white text-left transition-all';
+      }
+
+      renderCurrent();
+    }
+
+    function fillSampleBarcode() {
+      const inputEl = document.getElementById('barcode-input');
+      if (state.symbology === 'EAN13') {
+        const samples = ['885012345678', '955562580117', '490123456789', '885901234561'];
+        const pick = samples[Math.floor(Math.random() * samples.length)];
+        inputEl.value = computeEAN13(pick);
+      } else {
+        const samples = ['1885012345678', '2955562580117', '1490123456789', '3885901234561'];
+        const pick = samples[Math.floor(Math.random() * samples.length)];
+        inputEl.value = computeITF14(pick);
+      }
+      handleBarcodeInput();
+    }
+
+    function fillSampleQR() {
+      const samples = [
+        'https://bit.ly/studio',
+        'WIFI:T:WPA;S:StudioWiFi;P:12345678;;',
+        'https://line.me/R/ti/p/@brand',
+        'SKU-88501-A'
+      ];
+      const qrInput = document.getElementById('qr-input');
+      qrInput.value = samples[Math.floor(Math.random() * samples.length)];
+      renderCurrent();
+    }
+
+    /* =========================================================================
+       BARCODE CHECK DIGIT & MATRIX BUILDERS (EAN-13 & ITF-14)
+       ========================================================================= */
+
+    /**
+     * GS1 Mod-10 check digit for 12-digit EAN-13 payload.
+     * Right-to-left (excluding check digit): odd positions from right weight 3, even weight 1.
+     */
+    function calcGS1CheckDigit(payloadDigits) {
+      let sum = 0;
+      const len = payloadDigits.length;
+      for (let i = 0; i < len; i++) {
+        const d = parseInt(payloadDigits[len - 1 - i], 10);
+        const weight = (i % 2 === 0) ? 3 : 1;
+        sum += d * weight;
+      }
+      return String((10 - (sum % 10)) % 10);
+    }
+
+    function computeEAN13(twelveDigits) {
+      const base = twelveDigits.padEnd(12, '0').slice(0, 12);
+      return base + calcGS1CheckDigit(base);
+    }
+
+    function computeITF14(thirteenDigits) {
+      const base = thirteenDigits.padEnd(13, '0').slice(0, 13);
+      return base + calcGS1CheckDigit(base);
+    }
+
+    function handleBarcodeInput() {
+      const inputEl = document.getElementById('barcode-input');
+      const autoCheckEl = document.getElementById('auto-check-digit');
+      const autoCheck = autoCheckEl ? autoCheckEl.checked : true;
+      const badgeEl = document.getElementById('check-digit-badge');
+      const statusEl = document.getElementById('barcode-status');
+
+      let raw = (inputEl ? inputEl.value : '').replace(/\D/g, '');
+      const targetLen = state.symbology === 'EAN13' ? 13 : 14;
+      const payloadLen = targetLen - 1;
+
+      if (raw.length > targetLen) {
+        raw = raw.slice(0, targetLen);
+        if (inputEl) inputEl.value = raw;
+      }
+
+      if (raw.length === 0) {
+        if (badgeEl) badgeEl.textContent = 'Check Digit: -';
+        if (statusEl) statusEl.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span><span>กรอกตัวเลขเพื่อสร้างบาร์โค้ด</span>';
+        renderCurrent();
+        return;
+      }
+
+      const padded = raw.padEnd(payloadLen, '0').slice(0, payloadLen);
+      const expectedCheck = calcGS1CheckDigit(padded);
+
+      if (autoCheck) {
+        if (badgeEl) {
+          badgeEl.textContent = `Check Digit: ${expectedCheck} (Auto)`;
+          badgeEl.className = 'inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-mono font-medium bg-indigo-50 text-indigo-700 border border-indigo-200';
+        }
+        if (statusEl) {
+          statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span><span>ใช้รหัส ${padded}<strong class="text-indigo-700">${expectedCheck}</strong> (${state.symbology})</span>`;
+        }
+      } else {
+        const userCheck = raw.length >= targetLen ? raw[targetLen - 1] : '?';
+        const isValid = userCheck === expectedCheck;
+        if (badgeEl) {
+          badgeEl.textContent = `Check: ${userCheck} (Expected ${expectedCheck})`;
+          badgeEl.className = isValid
+            ? 'inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-mono font-medium bg-emerald-50 text-emerald-700 border border-emerald-200'
+            : 'inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-mono font-medium bg-amber-50 text-amber-800 border border-amber-200';
+        }
+        if (statusEl) {
+          statusEl.innerHTML = isValid
+            ? '<span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span><span>Check Digit ถูกต้องตามมาตรฐาน GS1</span>'
+            : `<span class="w-2 h-2 rounded-full bg-amber-500 inline-block"></span><span>คำเตือน: หลักสุดท้ายควรเป็น <strong>${expectedCheck}</strong></span>`;
+        }
+      }
+
+      renderCurrent();
+    }
+
+    /**
+     * Builds EAN-13 bar segments:
+     * Each segment: { x, width, isGuard }
+     */
+    function buildEAN13Segments(code13) {
+      const firstDigit = code13[0];
+      const parity = EAN_PARITY[firstDigit];
+      const leftDigits = code13.slice(1, 7);
+      const rightDigits = code13.slice(7, 13);
+
+      let bitString = '';
+      // Start guard: 101
+      const guardIndices = new Set();
+      const markRange = (start, len) => {
+        for (let i = start; i < start + len; i++) guardIndices.add(i);
+      };
+
+      markRange(0, 3);
+      bitString += '101';
+
+      for (let i = 0; i < 6; i++) {
+        const d = leftDigits[i];
+        bitString += (parity[i] === 'G') ? EAN_G[d] : EAN_L[d];
+      }
+
+      // Center guard: 01010 (bars at offset +2 and +4)
+      const centerStart = bitString.length;
+      guardIndices.add(centerStart + 2);
+      guardIndices.add(centerStart + 4);
+      bitString += '01010';
+
+      for (let i = 0; i < 6; i++) {
+        bitString += EAN_R[rightDigits[i]];
+      }
+
+      // End guard: 101
+      const endStart = bitString.length;
+      guardIndices.add(endStart);
+      guardIndices.add(endStart + 2);
+      bitString += '101';
+
+      // Compress contiguous '1' modules into crisp vector bar rects
+      const bars = [];
+      let i = 0;
+      while (i < bitString.length) {
+        if (bitString[i] === '1') {
+          let j = i;
+          let touchesGuard = false;
+          while (j < bitString.length && bitString[j] === '1') {
+            if (guardIndices.has(j)) touchesGuard = true;
+            j++;
+          }
+          bars.push({
+            modX: i,
+            modW: j - i,
+            isGuard: touchesGuard
+          });
+          i = j;
+        } else {
+          i++;
+        }
+      }
+
+      return { totalModules: bitString.length, bars };
+    }
+
+    /**
+     * Builds ITF-14 (Interleaved 2 of 5) bar segments for 14 digits.
+     * Start pattern: narrow bar, narrow space, narrow bar, narrow space (1010)
+     * Stop pattern: wide bar, narrow space, narrow bar (W1n0n1)
+     */
+    function buildITF14Segments(code14) {
+      const N = 1;
+      const W = 3;
+      const rects = []; // { modX, modW, isBar }
+      let cursor = 0;
+
+      // Start: n bar, n space, n bar, n space
+      rects.push({ modX: cursor, modW: N, isBar: true }); cursor += N;
+      rects.push({ modX: cursor, modW: N, isBar: false }); cursor += N;
+      rects.push({ modX: cursor, modW: N, isBar: true }); cursor += N;
+      rects.push({ modX: cursor, modW: N, isBar: false }); cursor += N;
+
+      // Pairs of digits: first digit -> bars, second digit -> spaces
+      for (let p = 0; p < code14.length; p += 2) {
+        const barPat = ITF_PATTERNS[code14[p]];
+        const spacePat = ITF_PATTERNS[code14[p + 1]];
+        for (let k = 0; k < 5; k++) {
+          const bw = barPat[k] === '1' ? W : N;
+          const sw = spacePat[k] === '1' ? W : N;
+          rects.push({ modX: cursor, modW: bw, isBar: true });
+          cursor += bw;
+          rects.push({ modX: cursor, modW: sw, isBar: false });
+          cursor += sw;
+        }
+      }
+
+      // Stop: W bar, n space, n bar
+      rects.push({ modX: cursor, modW: W, isBar: true }); cursor += W;
+      rects.push({ modX: cursor, modW: N, isBar: false }); cursor += N;
+      rects.push({ modX: cursor, modW: N, isBar: true }); cursor += N;
+
+      const bars = rects.filter(r => r.isBar).map(r => ({
+        modX: r.modX,
+        modW: r.modW,
+        isGuard: false
+      }));
+
+      return { totalModules: cursor, bars };
+    }
+
+    function generateBarcodeSVG() {
+      const autoCheckEl = document.getElementById('auto-check-digit');
+      const autoCheck = autoCheckEl ? autoCheckEl.checked : true;
+      // Barcode overall width, bar height, white backing width, and ink-spread bar reduction in mm
+      const targetBarWidthMm = readMmControl('bar-width');
+      const barHeightMm = readMmControl('bar-height');
+      const quietMm = readMmControl('quiet-zone');
+      const showTextEl = document.getElementById('show-text');
+      const showText = showTextEl ? showTextEl.checked : true;
+      const fontEl = document.getElementById('barcode-font');
+      const fontFamily = fontEl ? fontEl.value : 'JetBrains Mono, monospace';
+      const fgEl = document.getElementById('fg-color');
+      const fgColor = fgEl ? fgEl.value : '#000000';
+      const bgEl = document.getElementById('bg-color');
+      const bgColor = bgEl ? bgEl.value : '#FFFFFF';
+      const bgTransEl = document.getElementById('bg-transparent');
+      const isTransparent = bgTransEl ? bgTransEl.checked : false;
+      const bearerEl = document.getElementById('itf-bearer-bar');
+      const hasBearerBar = bearerEl ? bearerEl.checked : true;
+
+      const barcodeInputEl = document.getElementById('barcode-input');
+      let raw = (barcodeInputEl ? barcodeInputEl.value : '').replace(/\D/g, '');
+      const targetLen = state.symbology === 'EAN13' ? 13 : 14;
+      const payloadLen = targetLen - 1;
+      if (!raw) raw = '0'.repeat(targetLen);
+
+      const payload = raw.padEnd(payloadLen, '0').slice(0, payloadLen);
+      const checkDigit = autoCheck
+        ? calcGS1CheckDigit(payload)
+        : (raw.length >= targetLen ? raw[targetLen - 1] : calcGS1CheckDigit(payload));
+      const finalCode = payload + checkDigit;
+
+      const { totalModules, bars } = state.symbology === 'EAN13'
+        ? buildEAN13Segments(finalCode)
+        : buildITF14Segments(finalCode);
+
+      // Derive 1-module pitch in mm from the requested barcode width
+      const moduleMm = targetBarWidthMm / totalModules;
+
+      // Hard safety lock on bar reduction so the thinnest bar never disappears or becomes unscannable
+      const minAllowedBarWidthMm = Math.max(0.08, moduleMm * 0.55);
+      const maxSafeReductionMm = Math.max(0, Math.floor((moduleMm - minAllowedBarWidthMm) * 100) / 100);
+
+      const inkRangeEl = document.getElementById('ink-spread');
+      const inkNumEl = document.getElementById('ink-spread-num');
+      const inkNoteEl = document.getElementById('ink-spread-limit-note');
+      if (inkRangeEl && inkNumEl) {
+        inkRangeEl.max = maxSafeReductionMm.toFixed(2);
+        inkNumEl.max = maxSafeReductionMm.toFixed(2);
+      }
+
+      const rawInkReductionMm = readMmControl('ink-spread');
+      const inkReductionMm = Math.min(rawInkReductionMm, maxSafeReductionMm);
+      if (inkRangeEl) inkRangeEl.value = String(inkReductionMm);
+      if (inkNumEl && document.activeElement !== inkNumEl) {
+        inkNumEl.value = inkReductionMm.toFixed(2);
+      }
+      if (inkNoteEl) {
+        const minResultBarMm = Math.max(minAllowedBarWidthMm, moduleMm - inkReductionMm);
+        inkNoteEl.textContent = `ล็อกลดสูงสุด: ${maxSafeReductionMm.toFixed(2)} mm (แท่งบางสุดปัจจุบัน ${minResultBarMm.toFixed(2)} mm)`;
+      }
+
+      const isFlat = state.barHeightMode === 'flat';
+      const guardExtensionMm = (!isFlat && state.symbology === 'EAN13' && showText)
+        ? Math.max(1.8, barHeightMm * 0.12)
+        : 0;
+      const bearerThickMm = (state.symbology === 'ITF14' && hasBearerBar)
+        ? Math.max(1.0, moduleMm * 1.4)
+        : 0;
+      const isCordia = fontFamily.toLowerCase().includes('cordia');
+      const fontSizeMm = showText
+        ? Math.max(3.8, Math.min(barHeightMm * 0.44, moduleMm * (isCordia ? 9.4 : 7.0)))
+        : 0;
+      // Tighter, non-overlapping gap between bars and digits
+      const textGapMm = showText ? Math.max(0.18, moduleMm * 0.22) : 0;
+      const ascentMm = showText ? fontSizeMm * (isCordia ? 0.72 : 0.78) : 0;
+      const descentMm = showText ? fontSizeMm * (isCordia ? 0.22 : 0.26) : 0;
+
+      const symbolWidthMm = totalModules * moduleMm;
+      const symbolRightMm = quietMm + symbolWidthMm;
+      const widthMm = symbolWidthMm + quietMm * 2;
+      const topPadMm = bearerThickMm + (bearerThickMm > 0 ? 0.8 : 0);
+      const bottomPadMm = bearerThickMm + (bearerThickMm > 0 ? 0.8 : 0);
+      const heightMm = topPadMm + barHeightMm + guardExtensionMm + (showText ? (textGapMm + ascentMm + descentMm) : 0) + bottomPadMm;
+
+      const symbolLeftMm = quietMm;
+      const barTopMm = topPadMm;
+
+      let svgElements = [];
+
+      if (!isTransparent) {
+        svgElements.push(`<rect x="0" y="0" width="${widthMm.toFixed(3)}" height="${heightMm.toFixed(3)}" fill="${escapeXml(bgColor)}" />`);
+      }
+
+      // Optional ITF-14 Bearer Bar Frame in mm
+      if (state.symbology === 'ITF14' && hasBearerBar) {
+        const frameTop = 0;
+        const frameBottom = heightMm - bearerThickMm;
+        const sideInset = Math.max(0, quietMm - bearerThickMm);
+        svgElements.push(`<rect x="${sideInset.toFixed(3)}" y="${frameTop.toFixed(3)}" width="${(widthMm - sideInset * 2).toFixed(3)}" height="${bearerThickMm.toFixed(3)}" fill="${escapeXml(fgColor)}" />`);
+        svgElements.push(`<rect x="${sideInset.toFixed(3)}" y="${frameBottom.toFixed(3)}" width="${(widthMm - sideInset * 2).toFixed(3)}" height="${bearerThickMm.toFixed(3)}" fill="${escapeXml(fgColor)}" />`);
+        svgElements.push(`<rect x="${sideInset.toFixed(3)}" y="${frameTop.toFixed(3)}" width="${bearerThickMm.toFixed(3)}" height="${heightMm.toFixed(3)}" fill="${escapeXml(fgColor)}" />`);
+        svgElements.push(`<rect x="${(widthMm - sideInset - bearerThickMm).toFixed(3)}" y="${frameTop.toFixed(3)}" width="${bearerThickMm.toFixed(3)}" height="${heightMm.toFixed(3)}" fill="${escapeXml(fgColor)}" />`);
+      }
+
+      // Render crisp vector bars in mm with safe ink-spread reduction centered on each bar's nominal pitch
+      const barRects = [];
+      for (const bar of bars) {
+        const rawX = symbolLeftMm + bar.modX * moduleMm;
+        const rawW = bar.modW * moduleMm;
+        const maxBarReduction = Math.max(0, rawW - Math.max(minAllowedBarWidthMm, rawW * 0.55));
+        const appliedReduction = Math.min(inkReductionMm, maxBarReduction);
+        const x = rawX + appliedReduction * 0.5;
+        const w = Math.max(minAllowedBarWidthMm, rawW - appliedReduction);
+        const h = (!isFlat && bar.isGuard) ? (barHeightMm + guardExtensionMm) : barHeightMm;
+        barRects.push(
+          `<rect x="${x.toFixed(3)}" y="${barTopMm.toFixed(3)}" width="${w.toFixed(3)}" height="${h.toFixed(3)}" fill="${escapeXml(fgColor)}" />`
+        );
+      }
+      if (barRects.length > 0) {
+        svgElements.push(`<g id="barcode-bars">${barRects.join('')}</g>`);
+      }
+
+      // Human-readable digits in mm as a single editable text object aligned toward the right edge
+      if (showText) {
+        const barBottomY = barTopMm + barHeightMm + guardExtensionMm;
+        const textY = barBottomY + textGapMm + ascentMm;
+        const svgFontSize = fontSizeMm.toFixed(3);
+        const rightX = symbolRightMm - Math.min(quietMm * 0.25, moduleMm * 0.5);
+
+        const displayCode = state.symbology === 'EAN13'
+          ? `${finalCode[0]} ${finalCode.slice(1, 7)} ${finalCode.slice(7)}`
+          : finalCode;
+
+        svgElements.push(
+          `<text id="barcode-digits" x="${rightX.toFixed(3)}" y="${textY.toFixed(3)}" text-anchor="end" font-family="${escapeXml(fontFamily)}" font-size="${svgFontSize}" font-weight="700" fill="${escapeXml(fgColor)}">${escapeXml(displayCode)}</text>`
+        );
+      }
+
+      const badgeEl = document.getElementById('dimensions-mm-badge');
+      if (badgeEl) {
+        badgeEl.textContent = `${widthMm.toFixed(2)} × ${heightMm.toFixed(2)} mm`;
+      }
+
+      state.lastBaseName = `${state.symbology.toLowerCase()}-${state.barHeightMode}-${finalCode}-${widthMm.toFixed(2)}x${heightMm.toFixed(2)}mm`;
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${widthMm.toFixed(3)} ${heightMm.toFixed(3)}" width="${widthMm.toFixed(3)}mm" height="${heightMm.toFixed(3)}mm" shape-rendering="crispEdges">${svgElements.join('')}</svg>`;
+    }
+
+    /* =========================================================================
+       LOW-DENSITY QR CODE MATRIX GENERATOR (ISO/IEC 18004, ECC Level L - 7%)
+       Self-contained Reed-Solomon GF(256) + Mask Selection for clean scannable QRs
+       ========================================================================= */
+
+    // GF(256) exponential and log tables with primitive polynomial 0x11d
+    const GF_EXP = new Uint8Array(512);
+    const GF_LOG = new Uint8Array(256);
+    (function initGF256() {
+      let x = 1;
+      for (let i = 0; i < 255; i++) {
+        GF_EXP[i] = x;
+        GF_LOG[x] = i;
+        x <<= 1;
+        if (x & 0x100) x ^= 0x11d;
+      }
+      for (let i = 255; i < 512; i++) {
+        GF_EXP[i] = GF_EXP[i - 255];
+      }
+    })();
+
+    function gfMul(a, b) {
+      if (a === 0 || b === 0) return 0;
+      return GF_EXP[GF_LOG[a] + GF_LOG[b]];
+    }
+
+    function rsGeneratorPoly(ecLen) {
+      let poly = [1];
+      for (let i = 0; i < ecLen; i++) {
+        const next = new Array(poly.length + 1).fill(0);
+        const factor = GF_EXP[i];
+        for (let j = 0; j < poly.length; j++) {
+          next[j] ^= poly[j];
+          next[j + 1] ^= gfMul(poly[j], factor);
+        }
+        poly = next;
+      }
+      return poly.slice(1); // coefficients for x^(ecLen-1) .. x^0
+    }
+
+    function rsEncode(dataBytes, ecLen) {
+      const gen = rsGeneratorPoly(ecLen);
+      const ecc = new Array(ecLen).fill(0);
+      for (let i = 0; i < dataBytes.length; i++) {
+        const factor = dataBytes[i] ^ ecc[0];
+        ecc.shift();
+        ecc.push(0);
+        for (let j = 0; j < ecLen; j++) {
+          ecc[j] ^= gfMul(gen[j], factor);
+        }
+      }
+      return ecc;
+    }
+
+    // QR Versions 1..6 for Level L (Byte mode capacity in bytes)
+    // [version, totalCodewords, ecCodewordsPerBlock, numBlocks, byteCapacity]
+    const QR_L_SPECS = [
+      { version: 1, totalCW: 26, ecPerBlock: 7,  blocks: 1, byteCap: 17 },
+      { version: 2, totalCW: 44, ecPerBlock: 10, blocks: 1, byteCap: 32 },
+      { version: 3, totalCW: 70, ecPerBlock: 15, blocks: 1, byteCap: 53 },
+      { version: 4, totalCW: 100, ecPerBlock: 20, blocks: 1, byteCap: 78 },
+      { version: 5, totalCW: 134, ecPerBlock: 26, blocks: 1, byteCap: 106 },
+      { version: 6, totalCW: 172, ecPerBlock: 18, blocks: 2, byteCap: 134 }
+    ];
+
+    // Alignment pattern centers for versions 2..6
+    const ALIGN_CENTERS = {
+      2: [6, 18],
+      3: [6, 22],
+      4: [6, 26],
+      5: [6, 30],
+      6: [6, 34]
+    };
+
+    // Format info bits for ECC Level L (bits value = 01) and masks 0..7
+    const QR_L_FORMAT_BITS = [
+      0x77c4, 0x72f3, 0x7daa, 0x789d, 0x662f, 0x6318, 0x6c41, 0x6976
+    ];
+
+    function buildQRDataCodewords(utf8Bytes, spec) {
+      const bits = [];
+      const pushBits = (val, count) => {
+        for (let i = count - 1; i >= 0; i--) {
+          bits.push((val >> i) & 1);
+        }
+      };
+
+      // Mode indicator: Byte mode = 0100
+      pushBits(0b0100, 4);
+
+      // Character count indicator (8 bits for versions 1-9 in byte mode)
+      pushBits(utf8Bytes.length, 8);
+
+      // Payload bytes
+      for (let i = 0; i < utf8Bytes.length; i++) {
+        pushBits(utf8Bytes[i], 8);
+      }
+
+      const dataCodewordsCount = spec.totalCW - spec.ecPerBlock * spec.blocks;
+      const totalDataBits = dataCodewordsCount * 8;
+
+      // Terminator (up to 4 zeros)
+      const termLen = Math.min(4, totalDataBits - bits.length);
+      pushBits(0, termLen);
+
+      // Pad to byte boundary
+      while (bits.length % 8 !== 0) {
+        bits.push(0);
+      }
+
+      // Convert to codewords
+      const codewords = [];
+      for (let i = 0; i < bits.length; i += 8) {
+        let byte = 0;
+        for (let b = 0; b < 8; b++) {
+          byte = (byte << 1) | (bits[i + b] || 0);
+        }
+        codewords.push(byte);
+      }
+
+      // Pad bytes 0xEC, 0x11
+      const padBytes = [0xec, 0x11];
+      let padIdx = 0;
+      while (codewords.length < dataCodewordsCount) {
+        codewords.push(padBytes[padIdx % 2]);
+        padIdx++;
+      }
+
+      // Split into blocks & generate ECC
+      const dataBlocks = [];
+      const eccBlocks = [];
+      const baseBlockLen = Math.floor(dataCodewordsCount / spec.blocks);
+      const extraBlocks = dataCodewordsCount % spec.blocks;
+
+      let offset = 0;
+      for (let b = 0; b < spec.blocks; b++) {
+        const len = baseBlockLen + (b < extraBlocks ? 1 : 0);
+        const slice = codewords.slice(offset, offset + len);
+        offset += len;
+        dataBlocks.push(slice);
+        eccBlocks.push(rsEncode(slice, spec.ecPerBlock));
+      }
+
+      // Interleave data codewords
+      const interleaved = [];
+      const maxDataLen = Math.max(...dataBlocks.map(d => d.length));
+      for (let i = 0; i < maxDataLen; i++) {
+        for (let b = 0; b < dataBlocks.length; b++) {
+          if (i < dataBlocks[b].length) interleaved.push(dataBlocks[b][i]);
+        }
+      }
+
+      // Interleave ECC codewords
+      for (let i = 0; i < spec.ecPerBlock; i++) {
+        for (let b = 0; b < eccBlocks.length; b++) {
+          interleaved.push(eccBlocks[b][i]);
+        }
+      }
+
+      const finalBits = [];
+      for (const cw of interleaved) {
+        for (let i = 7; i >= 0; i--) {
+          finalBits.push((cw >> i) & 1);
+        }
+      }
+      return finalBits;
+    }
+
+    function createQRMatrix(text) {
+      const encoder = new TextEncoder();
+      const utf8Bytes = encoder.encode(text || ' ');
+
+      // Choose smallest version with Level L capacity; fallback to version 6 with safe slice if huge
+      let spec = QR_L_SPECS.find(s => utf8Bytes.length <= s.byteCap);
+      let bytesToEncode = utf8Bytes;
+      let truncated = false;
+
+      if (!spec) {
+        spec = QR_L_SPECS[QR_L_SPECS.length - 1];
+        bytesToEncode = utf8Bytes.slice(0, spec.byteCap);
+        truncated = true;
+      }
+
+      const size = 17 + spec.version * 4;
+      // 0 = empty, 1 = dark, -1 = light (function/reserved)
+      const baseGrid = Array.from({ length: size }, () => new Int8Array(size));
+      const isFunction = Array.from({ length: size }, () => new Uint8Array(size));
+
+      const setFunc = (r, c, dark) => {
+        if (r >= 0 && r < size && c >= 0 && c < size) {
+          baseGrid[r][c] = dark ? 1 : -1;
+          isFunction[r][c] = 1;
+        }
+      };
+
+      // Finder pattern (7x7) + separator
+      const placeFinder = (topR, topC) => {
+        for (let r = -1; r <= 7; r++) {
+          for (let c = -1; c <= 7; c++) {
+            const rr = topR + r;
+            const cc = topC + c;
+            if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
+            const inBox = r >= 0 && r <= 6 && c >= 0 && c <= 6;
+            const isBorder = r === 0 || r === 6 || c === 0 || c === 6;
+            const isCenter = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+            setFunc(rr, cc, inBox && (isBorder || isCenter));
+          }
+        }
+      };
+
+      placeFinder(0, 0);
+      placeFinder(0, size - 7);
+      placeFinder(size - 7, 0);
+
+      // Alignment patterns for v >= 2
+      if (spec.version >= 2) {
+        const centers = ALIGN_CENTERS[spec.version];
+        for (let i = 0; i < centers.length; i++) {
+          for (let j = 0; j < centers.length; j++) {
+            const rCenter = centers[i];
+            const cCenter = centers[j];
+            // Skip if overlapping finders
+            if ((rCenter < 9 && cCenter < 9) ||
+                (rCenter < 9 && cCenter > size - 10) ||
+                (rCenter > size - 10 && cCenter < 9)) {
+              continue;
+            }
+            for (let dr = -2; dr <= 2; dr++) {
+              for (let dc = -2; dc <= 2; dc++) {
+                const dark = Math.abs(dr) === 2 || Math.abs(dc) === 2 || (dr === 0 && dc === 0);
+                setFunc(rCenter + dr, cCenter + dc, dark);
+              }
+            }
+          }
+        }
+      }
+
+      // Timing patterns
+      for (let i = 8; i < size - 8; i++) {
+        setFunc(6, i, i % 2 === 0);
+        setFunc(i, 6, i % 2 === 0);
+      }
+
+      // Dark module at [(4 * version) + 9, 8]
+      setFunc(4 * spec.version + 9, 8, true);
+
+      // Reserve format info cells
+      for (let i = 0; i < 9; i++) {
+        if (i !== 6) {
+          isFunction[8][i] = 1;
+          isFunction[i][8] = 1;
+        }
+      }
+      for (let i = 0; i < 8; i++) {
+        isFunction[8][size - 1 - i] = 1;
+        isFunction[size - 1 - i][8] = 1;
+      }
+
+      // Place data bits in upward/downward 2-column zigzags
+      const dataBits = buildQRDataCodewords(bytesToEncode, spec);
+      let bitIdx = 0;
+      let upward = true;
+
+      for (let col = size - 1; col >= 1; col -= 2) {
+        if (col === 6) col = 5; // skip vertical timing line
+        for (let rowStep = 0; rowStep < size; rowStep++) {
+          const row = upward ? (size - 1 - rowStep) : rowStep;
+          for (let cOffset = 0; cOffset < 2; cOffset++) {
+            const c = col - cOffset;
+            if (!isFunction[row][c]) {
+              const bit = bitIdx < dataBits.length ? dataBits[bitIdx] : 0;
+              bitIdx++;
+              baseGrid[row][c] = bit === 1 ? 1 : -1;
+            }
+          }
+        }
+        upward = !upward;
+      }
+
+      // Evaluate masks 0..7 and pick lowest penalty score
+      const maskFn = (m, r, c) => {
+        switch (m) {
+          case 0: return (r + c) % 2 === 0;
+          case 1: return r % 2 === 0;
+          case 2: return c % 3 === 0;
+          case 3: return (r + c) % 3 === 0;
+          case 4: return (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0;
+          case 5: return ((r * c) % 2) + ((r * c) % 3) === 0;
+          case 6: return (((r * c) % 2) + ((r * c) % 3)) % 2 === 0;
+          case 7: return (((r + c) % 2) + ((r * c) % 3)) % 2 === 0;
+          default: return false;
+        }
+      };
+
+      const applyFormatBits = (grid, maskId) => {
+        const fmt = QR_L_FORMAT_BITS[maskId];
+        const bitAt = (idx) => ((fmt >> (14 - idx)) & 1) === 1;
+
+        for (let i = 0; i <= 5; i++) grid[8][i] = bitAt(i) ? 1 : -1;
+        grid[8][7] = bitAt(6) ? 1 : -1;
+        grid[8][8] = bitAt(7) ? 1 : -1;
+        grid[7][8] = bitAt(8) ? 1 : -1;
+        for (let i = 9; i <= 14; i++) grid[14 - i][8] = bitAt(i) ? 1 : -1;
+
+        for (let i = 0; i <= 7; i++) grid[8][size - 1 - i] = bitAt(i) ? 1 : -1;
+        for (let i = 8; i <= 14; i++) grid[size - 15 + i][8] = bitAt(i) ? 1 : -1;
+      };
+
+      const penaltyScore = (grid) => {
+        let score = 0;
+        // Rule 1: adjacent same color runs >= 5
+        for (let r = 0; r < size; r++) {
+          let run = 1;
+          for (let c = 1; c < size; c++) {
+            const same = (grid[r][c] > 0) === (grid[r][c - 1] > 0);
+            if (same) {
+              run++;
+            } else {
+              if (run >= 5) score += 3 + (run - 5);
+              run = 1;
+            }
+          }
+          if (run >= 5) score += 3 + (run - 5);
+        }
+        for (let c = 0; c < size; c++) {
+          let run = 1;
+          for (let r = 1; r < size; r++) {
+            const same = (grid[r][c] > 0) === (grid[r - 1][c] > 0);
+            if (same) {
+              run++;
+            } else {
+              if (run >= 5) score += 3 + (run - 5);
+              run = 1;
+            }
+          }
+          if (run >= 5) score += 3 + (run - 5);
+        }
+        // Rule 2: 2x2 blocks
+        for (let r = 0; r < size - 1; r++) {
+          for (let c = 0; c < size - 1; c++) {
+            const a = grid[r][c] > 0;
+            if (a === (grid[r][c + 1] > 0) && a === (grid[r + 1][c] > 0) && a === (grid[r + 1][c + 1] > 0)) {
+              score += 3;
+            }
+          }
+        }
+        return score;
+      };
+
+      let bestGrid = null;
+      let bestPenalty = Infinity;
+
+      for (let m = 0; m < 8; m++) {
+        const candidate = baseGrid.map(row => new Int8Array(row));
+        for (let r = 0; r < size; r++) {
+          for (let c = 0; c < size; c++) {
+            if (!isFunction[r][c] && maskFn(m, r, c)) {
+              candidate[r][c] = candidate[r][c] === 1 ? -1 : 1;
+            }
+          }
+        }
+        applyFormatBits(candidate, m);
+        const pen = penaltyScore(candidate);
+        if (pen < bestPenalty) {
+          bestPenalty = pen;
+          bestGrid = candidate;
+        }
+      }
+
+      return {
+        version: spec.version,
+        size,
+        matrix: bestGrid,
+        byteLength: utf8Bytes.length,
+        byteCap: spec.byteCap,
+        truncated
+      };
+    }
+
+    function updateQRDensityUI(qrInfo) {
+      const badge = document.getElementById('qr-density-badge');
+      const countEl = document.getElementById('qr-char-count');
+      const barEl = document.getElementById('qr-density-bar');
+      const tipEl = document.getElementById('qr-density-tip');
+      const boxEl = document.getElementById('qr-density-box');
+
+      const { version, size, byteLength, truncated } = qrInfo;
+      countEl.textContent = `${byteLength} bytes • ECC Level L (7%)`;
+
+      // Progress bar percentage based on v1 (21) -> v6 (41)
+      const pct = Math.min(100, Math.max(12, Math.round(((size - 17) / 28) * 100)));
+      barEl.style.width = `${pct}%`;
+
+      if (truncated) {
+        badge.textContent = `High Density • ${size}×${size} (v${version} Max)`;
+        badge.className = 'inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200';
+        barEl.className = 'h-full bg-rose-500 transition-all duration-300';
+        boxEl.className = 'p-4 rounded-xl bg-rose-50/80 border border-rose-200 space-y-2';
+        tipEl.className = 'text-xs text-rose-800 leading-relaxed';
+        tipEl.textContent = 'ข้อความยาวเกินขีดจำกัดของโหมด Low-Density (จำกัดสูงสุด v6 / 134 bytes) จึงตัดทอนข้อมูลบางส่วน แนะนำให้ใช้ลิงก์สั้น (Short URL) เพื่อให้บล็อกน้อยและสแกนได้ครบถ้วน';
+      } else if (version <= 2) {
+        badge.textContent = `Minimal • ${size}×${size} Modules (v${version})`;
+        badge.className = 'inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+        barEl.className = 'h-full bg-emerald-500 transition-all duration-300';
+        boxEl.className = 'p-4 rounded-xl bg-emerald-50/70 border border-emerald-200/80 space-y-2';
+        tipEl.className = 'text-xs text-emerald-800 leading-relaxed';
+        tipEl.textContent = 'บล็อกน้อยและโล่งมาก! เหมาะสำหรับงานออกแบบที่ต้องการความคลีน บล็อกใหญ่ อ่านง่าย ไม่ติดรายละเอียดยิบย่อย';
+      } else if (version <= 4) {
+        badge.textContent = `Medium-Low • ${size}×${size} Modules (v${version})`;
+        badge.className = 'inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200';
+        barEl.className = 'h-full bg-amber-500 transition-all duration-300';
+        boxEl.className = 'p-4 rounded-xl bg-amber-50/70 border border-amber-200/80 space-y-2';
+        tipEl.className = 'text-xs text-amber-900 leading-relaxed';
+        tipEl.textContent = 'เริ่มมีบล็อกถี่ขึ้น หากต้องการบล็อกน้อยลงอีก ให้ลดความยาวข้อความหรือใช้ Short URL (เช่น bit.ly หรือลิงก์สั้นของแบรนด์)';
+      } else {
+        badge.textContent = `Dense • ${size}×${size} Modules (v${version})`;
+        badge.className = 'inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold bg-orange-50 text-orange-800 border border-orange-200';
+        barEl.className = 'h-full bg-orange-500 transition-all duration-300';
+        boxEl.className = 'p-4 rounded-xl bg-orange-50/70 border border-orange-200/80 space-y-2';
+        tipEl.className = 'text-xs text-orange-900 leading-relaxed';
+        tipEl.textContent = 'บล็อกค่อนข้างถี่ (โดยเฉพาะภาษาไทยจะใช้ 3 bytes ต่อ 1 ตัวอักษร) แนะนำให้ย่อลิงก์ให้สั้นลงเพื่อลดจำนวนพิกเซล/โมดูลจิ๋ว';
+      }
+    }
+
+    function generateQRSVG() {
+      const text = document.getElementById('qr-input').value;
+      const modSizeMm = readMmControl('qr-module-size');
+      const marginMm = readMmControl('qr-margin');
+      const radiusPct = parseInt(document.getElementById('qr-corner-radius').value, 10);
+      const fgColor = document.getElementById('fg-color').value;
+      const bgColor = document.getElementById('bg-color').value;
+      const isTransparent = document.getElementById('bg-transparent').checked;
+
+      const qrInfo = createQRMatrix(text);
+      updateQRDensityUI(qrInfo);
+
+      const { size, matrix } = qrInfo;
+      const totalMm = size * modSizeMm + marginMm * 2;
+      const rx = ((radiusPct / 100) * modSizeMm * 0.5).toFixed(3);
+
+      const elements = [];
+      if (!isTransparent) {
+        elements.push(`<rect x="0" y="0" width="${totalMm.toFixed(3)}" height="${totalMm.toFixed(3)}" fill="${escapeXml(bgColor)}" />`);
+      }
+
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          if (matrix[r][c] === 1) {
+            const x = marginMm + c * modSizeMm;
+            const y = marginMm + r * modSizeMm;
+            if (parseFloat(rx) > 0) {
+              elements.push(
+                `<rect x="${x.toFixed(3)}" y="${y.toFixed(3)}" width="${modSizeMm.toFixed(3)}" height="${modSizeMm.toFixed(3)}" rx="${rx}" ry="${rx}" fill="${escapeXml(fgColor)}" />`
+              );
+            } else {
+              elements.push(
+                `<rect x="${x.toFixed(3)}" y="${y.toFixed(3)}" width="${modSizeMm.toFixed(3)}" height="${modSizeMm.toFixed(3)}" fill="${escapeXml(fgColor)}" />`
+              );
+            }
+          }
+        }
+      }
+
+      const badgeEl = document.getElementById('dimensions-mm-badge');
+      if (badgeEl) {
+        badgeEl.textContent = `${totalMm.toFixed(2)} × ${totalMm.toFixed(2)} mm`;
+      }
+
+      state.lastBaseName = `low-density-qr-${size}x${size}-${totalMm.toFixed(2)}mm`;
+      const crispAttr = parseFloat(rx) > 0 ? '' : ' shape-rendering="crispEdges"';
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${totalMm.toFixed(3)} ${totalMm.toFixed(3)}" width="${totalMm.toFixed(3)}mm" height="${totalMm.toFixed(3)}mm"${crispAttr}>${elements.join('')}</svg>`;
+    }
+
+    /* =========================================================================
+       MASTER RENDER & EXPORT FUNCTIONS (SVG & PNG)
+       ========================================================================= */
+    function syncLabels() {
+      document.getElementById('qr-radius-val').textContent = `${document.getElementById('qr-corner-radius').value}%`;
+
+      const fgHex = document.getElementById('fg-color').value.toUpperCase();
+      const bgHex = document.getElementById('bg-color').value.toUpperCase();
+      const isTrans = document.getElementById('bg-transparent').checked;
+
+      document.getElementById('fg-color-hex').textContent = fgHex;
+      document.getElementById('bg-color-hex').textContent = isTrans ? 'TRANSPARENT' : bgHex;
+    }
+
+    function renderCurrent() {
+      try {
+        syncLabels();
+        const container = document.getElementById('vector-preview-container');
+        const subtitle = document.getElementById('preview-subtitle');
+
+        let svgStr = '';
+        if (state.mode === 'barcode') {
+          const symLabel = state.symbology === 'EAN13' ? 'EAN-13' : 'ITF-14 (GTIN LV3)';
+          const heightLabel = state.barHeightMode === 'flat' ? 'Flat Uniform Bars' : 'Standard GS1 Height';
+          subtitle.textContent = `${symLabel} • ${heightLabel}`;
+          svgStr = generateBarcodeSVG();
+        } else {
+          subtitle.textContent = 'Low-Density QR • Error Correction L (7%)';
+          svgStr = generateQRSVG();
+        }
+
+        state.lastSvgString = svgStr;
+        container.innerHTML = svgStr;
+
+        // Ensure responsive fitting inside preview stage while preserving aspect ratio
+        const svgEl = container.querySelector('svg');
+        if (svgEl) {
+          svgEl.style.maxWidth = '100%';
+          svgEl.style.height = 'auto';
+        }
+      } catch (err) {
+        console.error('Render error:', err);
+        showToast('เกิดข้อผิดพลาดในการสร้างเวกเตอร์');
+      }
+    }
+
+    function downloadSVG() {
+      try {
+        if (!state.lastSvgString) renderCurrent();
+        const blob = new Blob([state.lastSvgString], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `${state.lastBaseName}.svg`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast(`ดาวน์โหลด ${state.lastBaseName}.svg สำหรับ Adobe Illustrator แล้ว`);
+      } catch (err) {
+        console.error('SVG export error:', err);
+        showToast('ไม่สามารถส่งออกไฟล์ SVG ได้');
+      }
+    }
+
+    function downloadPNG(multiplier = 4) {
+      try {
+        if (!state.lastSvgString) renderCurrent();
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(state.lastSvgString, 'image/svg+xml');
+        const svgNode = doc.documentElement;
+        const viewBox = svgNode.getAttribute('viewBox');
+        let mmW = 50;
+        let mmH = 25;
+        if (viewBox) {
+          const parts = viewBox.trim().split(/[\s,]+/).map(Number);
+          if (parts.length === 4 && parts[2] > 0 && parts[3] > 0) {
+            mmW = parts[2];
+            mmH = parts[3];
+          }
+        }
+
+        // Convert mm to crisp high-DPI pixels (approx. 3.7795 px/mm at 96 DPI * multiplier)
+        const pxPerMm = 3.7795275591 * multiplier;
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(mmW * pxPerMm));
+        canvas.height = Math.max(1, Math.round(mmH * pxPerMm));
+        const ctx = canvas.getContext('2d');
+
+        const svgBlob = new Blob([state.lastSvgString], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(svgBlob);
+        const img = new Image();
+
+        img.onload = () => {
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          URL.revokeObjectURL(url);
+
+          canvas.toBlob((pngBlob) => {
+            if (!pngBlob) {
+              showToast('ไม่สามารถสร้างไฟล์ PNG ได้');
+              return;
+            }
+            const pngUrl = URL.createObjectURL(pngBlob);
+            const a = document.createElement('a');
+            a.href = pngUrl;
+            a.download = `${state.lastBaseName}-${multiplier}x.png`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(pngUrl), 1000);
+            showToast(`ดาวน์โหลด ${state.lastBaseName}-${multiplier}x.png เรียบร้อยแล้ว`);
+          }, 'image/png');
+        };
+
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          showToast('เกิดข้อผิดพลาดในการแปลง SVG เป็น PNG');
+        };
+
+        img.src = url;
+      } catch (err) {
+        console.error('PNG export error:', err);
+        showToast('ไม่สามารถส่งออกไฟล์ PNG ได้');
+      }
+    }
+
+    function copySVGCode() {
+      try {
+        if (!state.lastSvgString) renderCurrent();
+        const helper = document.createElement('textarea');
+        helper.value = state.lastSvgString;
+        helper.setAttribute('readonly', '');
+        helper.style.position = 'fixed';
+        helper.style.left = '-9999px';
+        document.body.appendChild(helper);
+        helper.select();
+        document.execCommand('copy');
+        document.body.removeChild(helper);
+
+        const label = document.getElementById('copy-svg-label');
+        const prevText = label.textContent;
+        label.textContent = 'คัดลอกโค้ด SVG แล้ว!';
+        showToast('คัดลอกโค้ด SVG ลง Clipboard แล้ว');
+        setTimeout(() => {
+          label.textContent = prevText;
+        }, 1800);
+      } catch (err) {
+        console.error('Copy error:', err);
+        showToast('ไม่สามารถคัดลอกโค้ดได้');
+      }
+    }
+
+    // Initialize on load
+    window.addEventListener('DOMContentLoaded', () => {
+      handleBarcodeInput();
+    });
+  </script>
+</body>
+</html>
